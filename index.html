@@ -752,6 +752,7 @@ button{animation:beat 1.8s ease-in-out infinite}#mus,#eb,#ed button{animation:no
 .bub.on i{animation-duration:1s}
 @keyframes blob{50%{transform:translateY(-10px) rotate(2deg)}}
 @media(prefers-reduced-motion:reduce){.bub,.bub i{animation:none}}
+#hint{position:fixed;left:0;right:0;margin:auto;width:max-content;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:12;white-space:nowrap;animation:nudge 1.3s ease-in-out infinite}#hint[hidden]{display:none}@keyframes nudge{50%{translate:0 9px}}
 </style></head><body class="locked" id="artifacts-component-root-html">
 <div id="env"><h2></h2><div class="letter"><i></i></div><button>Tap to open</button></div>
 <button id="mus" hidden="">♫ Music on</button><main></main><audio id="bgm" loop=""></audio><div id="ed" hidden=""></div><button id="eb" hidden="">✏️ Edit</button>
@@ -815,6 +816,9 @@ setInterval(()=>{const n=$('.t-newyear');if(!n||!$('#ed').hidden||document.body.
  for(let i=0;i<26;i++){const d=document.createElement('span'),a=i/26*6.283;d.className='fx dot';d.textContent='•';d.style.cssText=`left:${x}px;top:${y}px;color:${c};--x:${Math.cos(a)*130}px;--y:${Math.sin(a)*130}px`;document.body.append(d);setTimeout(()=>d.remove(),1600)}
  burst(Math.random()*innerWidth,innerHeight-40,['💗','🩷','🎉'],3,260)},900);
 for(const [ev,on] of [['play',1],['pause',0],['ended',0]])document.addEventListener(ev,e=>{if(e.target.tagName!='VIDEO')return;on?playing.add('v'):playing.delete('v');e.target.parentNode.classList.toggle('on',!!on);sync()},true);
+const hint=Object.assign(document.createElement('button'),{id:'hint',hidden:true,textContent:(matchMedia('(pointer:coarse)').matches?'swipe up':'scroll down')+' ↓'});document.body.append(hint);
+hint.onclick=()=>{const c=[...document.querySelectorAll('section')],H=innerHeight,i=Math.max(0,c.findIndex(x=>x.getBoundingClientRect().bottom>H/2)),b=c[i].getBoundingClientRect().bottom;b>H+5?scrollBy({top:Math.min(H*.8,b-H),behavior:'smooth'}):c[i+1]?.scrollIntoView({behavior:'smooth'})};
+setInterval(()=>{hint.hidden=document.body.classList.contains('locked')||!$('#ed').hidden||scrollY+innerHeight>=document.documentElement.scrollHeight-80},300);
 window.onSpotifyIframeApiReady=a=>{API=a;players()};
 function music(){if(D.music)bgm.src=D.music;else bgm.removeAttribute('src');$('#mus').hidden=!D.music}
 $('#env button').onclick=()=>{opened=true;$('#env').classList.add('open');document.body.classList.remove('locked');sync()};
